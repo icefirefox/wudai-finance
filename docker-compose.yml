@@ -1,0 +1,16 @@
+# 本地开发用：数据库和收邮件的测试邮箱。不要用于生产
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: wudai_finance
+      POSTGRES_USER: wudai
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?请先在 .env 里设置数据库密码}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  mailpit:
+    # 收到的邮件在 http://localhost:8025 查看，不会真正发出
+    image: axllent/mailpit
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+volumes:
+  pgdata:

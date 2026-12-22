@@ -1,0 +1,3 @@
+# 演示模式：写入虚构的证券、行情和资讯
+wudai:
+  demo-data: true

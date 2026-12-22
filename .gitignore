@@ -1,0 +1,33 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Java
+**/target/
+**/build/
+.gradle/
+*.class
+*.log
+# Node / React Native
+node_modules/
+.expo/
+coverage/
+dist/
+**/Pods/
+**/.cxx/
+**/local.properties
+*.jks
+*.keystore
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

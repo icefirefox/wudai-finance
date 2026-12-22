@@ -1,0 +1,26 @@
+# 测试使用真实 PostgreSQL（迁移与任务领取用到了它的特性），默认连接本机 wudai_finance_test 库
+spring:
+  datasource:
+    url: ${TEST_DATASOURCE_URL:jdbc:postgresql://localhost:5432/wudai_finance_test}
+    username: ${TEST_DATASOURCE_USERNAME:wudai}
+    password: ${TEST_DATASOURCE_PASSWORD:wudai}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mail:
+    host: localhost
+    port: 3025
+wudai:
+  jwt:
+    # 仅用于测试
+    secret: test-only-signing-key-not-for-production-use-0123456789
+    issuer: wudai-finance-test
+    access-token-ttl: 15m
+  jobs-enabled: false
+  mail-from: noreply@example.com
+  quota:
+    pro-tasks: 12
+    questions-per-day: 3
+  ai:
+    default-model: fake
