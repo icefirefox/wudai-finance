@@ -41,6 +41,10 @@ export async function api(path, method = 'GET', body) {
 
 export const can = p => !!state.user?.permissions.includes(p);
 export const refreshUser = async () => { state.user = await api('/auth/me'); return state.user; };
+/** 站内地址是否有对应页面，由 app.js 注册。 */
+let pageFinder = () => false;
+export const hasPage = path => pageFinder(path);
+export const registerPages = finder => { pageFinder = finder; };
 /** 通知导航重新渲染，例如权限或未读数变化。 */
 export const navChanged = () => dispatchEvent(new Event('navchange'));
 

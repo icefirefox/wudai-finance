@@ -21,4 +21,4 @@ async function news(el, params) {
   await load(true);
 }
 
-export const routes = [{ path: 'news', title: '资讯', view: news, permission: 'market:read' }];
+export const routes = [{ path: 'news', view: news, permission: 'news:read' }];

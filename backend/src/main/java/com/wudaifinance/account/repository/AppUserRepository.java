@@ -23,8 +23,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     Optional<AppUser> findByUnsubscribeToken(String token);
 
-    /** 一次查出角色和权限，每个请求鉴权时使用。 */
-    @EntityGraph(attributePaths = {"roles", "roles.permissions"})
+    /** 一次查出角色和操作，每个请求鉴权时使用。 */
+    @EntityGraph(attributePaths = {"roles", "roles.actions"})
     Optional<AppUser> findWithRolesById(Long id);
 
     long countByRolesCodeAndEnabledTrue(String roleCode);

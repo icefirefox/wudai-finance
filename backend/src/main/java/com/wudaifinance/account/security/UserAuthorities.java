@@ -1,7 +1,7 @@
 package com.wudaifinance.account.security;
 
+import com.wudaifinance.account.entity.Action;
 import com.wudaifinance.account.entity.AppUser;
-import com.wudaifinance.account.entity.Permission;
 import com.wudaifinance.account.entity.Role;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -21,8 +21,8 @@ public final class UserAuthorities {
 
     public static List<String> permissionCodes(AppUser user) {
         return user.getRoles().stream()
-                .flatMap(role -> role.getPermissions().stream())
-                .map(Permission::getCode)
+                .flatMap(role -> role.getActions().stream())
+                .map(Action::getCode)
                 .distinct()
                 .sorted()
                 .toList();

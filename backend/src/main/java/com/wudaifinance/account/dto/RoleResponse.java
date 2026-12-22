@@ -1,6 +1,6 @@
 package com.wudaifinance.account.dto;
 
-import com.wudaifinance.account.entity.Permission;
+import com.wudaifinance.account.entity.Action;
 import com.wudaifinance.account.entity.Role;
 import java.util.List;
 
@@ -9,7 +9,7 @@ public record RoleResponse(
         String name,
         String description,
         boolean builtin,
-        List<String> permissions
+        List<String> actions
 ) {
 
     public static RoleResponse from(Role role) {
@@ -18,6 +18,6 @@ public record RoleResponse(
                 role.getName(),
                 role.getDescription(),
                 role.isBuiltin(),
-                role.getPermissions().stream().map(Permission::getCode).sorted().toList());
+                role.getActions().stream().map(Action::getCode).sorted().toList());
     }
 }

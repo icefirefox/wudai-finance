@@ -1,10 +1,12 @@
 // 行情模块：市场概览和个股分析。
-import { api, empty, fmt, html, onClick, onSeg, pressed, seg, signed, tone } from '../common/core.js';
+import { api, can, empty, fmt, html, onClick, onSeg, pressed, seg, signed, tone } from '../common/core.js';
 import { articleItem } from '../news/articles.js';
 import { disposeChart, drawStock, spark } from './charts.js';
 
+const NONE = { items: [] };
+const recent = (category, size) => can('news:read') ? api(`/articles?category=${category}&size=${size}`) : NONE;
 async function market(el) {
-  const [quotes, news, listing] = await Promise.all([api('/instruments'), api('/articles?category=NEWS&size=6'), api('/articles?category=LISTING&size=5')]);
+  const [quotes, news, listing] = await Promise.all([api('/instruments'), recent('NEWS', 6), recent('LISTING', 5)]);
   let filter = quotes.some(q => q.watched) ? 'watch' : 'all';
   el.innerHTML = html`<h1>市场概览</h1><div class="cols">
     <section class="card"><header><h2>行情</h2>${seg('filter', [['watch', '自选'], ['all', '全部']], filter)}</header><div id="quotes" class="scroll"></div></section>
@@ -29,7 +31,7 @@ async function market(el) {
 }
 
 async function stock(el, params, id) {
-  const [r, news] = await Promise.all([api(`/instruments/${id}/analysis`), api(`/instruments/${id}/articles`)]);
+  const [r, news] = await Promise.all([api(`/instruments/${id}/analysis`), can('news:read') ? api(`/instruments/${id}/articles`) : []]);
   const last = r.bars.at(-1), prev = r.bars.at(-2);
   if (!prev) { el.innerHTML = html`<h1>${r.name}</h1><div class="card">${empty('暂无行情数据')}</div>`; return; }
   const view = { overlay: 'ma', sub: 'macd', days: 120 }, change = last.close - prev.close, pct = (last.close / prev.close - 1) * 100;
@@ -50,6 +52,6 @@ async function stock(el, params, id) {
 }
 
 export const routes = [
-  { path: '', title: '市场', view: market, permission: 'market:read' },
+  { path: '', view: market, permission: 'market:read' },
   { path: 'stock/:id', view: stock, permission: 'market:read', parent: '' },
 ];

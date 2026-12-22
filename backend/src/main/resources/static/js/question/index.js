@@ -39,5 +39,7 @@ async function questions(el) {
   await load();
 }
 
-export const routes = [{ path: 'ask', title: '提问', view: ask, permission: 'question:ask' }];
-export const adminRoutes = [{ path: 'admin/questions', title: '用户提问', view: questions, permission: 'question:answer' }];
+export const routes = [
+  { path: 'ask', view: ask, permission: 'question:ask' },
+  { path: 'admin/questions', view: questions, permission: 'question:answer' },
+];

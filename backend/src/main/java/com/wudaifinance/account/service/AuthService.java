@@ -10,6 +10,7 @@ import com.wudaifinance.account.entity.AppUser;
 import com.wudaifinance.account.repository.AppUserRepository;
 import com.wudaifinance.account.repository.RoleRepository;
 import com.wudaifinance.account.security.Roles;
+import com.wudaifinance.account.security.UserAuthorities;
 import com.wudaifinance.common.config.AppProperties;
 import com.wudaifinance.common.exception.ConflictException;
 import com.wudaifinance.common.exception.InvalidCredentialsException;
@@ -47,13 +48,14 @@ public class AuthService {
     private final JdbcClient jdbc;
     private final AppProperties props;
     private final PlanQuota quota;
+    private final MenuService menus;
     private final TransactionTemplate tx;
     /** 用户不存在时也做一次比对，避免响应时间暴露邮箱是否注册。 */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RoleRepository roles,
                        PasswordEncoder encoder, JwtTokenService tokens, CurrentUserService currentUser, RateLimiter limiter,
-                       Mailer mailer, JdbcClient jdbc, AppProperties props, PlanQuota quota, TransactionTemplate tx) {
+                       Mailer mailer, JdbcClient jdbc, AppProperties props, PlanQuota quota, MenuService menus, TransactionTemplate tx) {
         this.users = users;
         this.roles = roles;
         this.encoder = encoder;
@@ -64,6 +66,7 @@ public class AuthService {
         this.jdbc = jdbc;
         this.props = props;
         this.quota = quota;
+        this.menus = menus;
         this.tx = tx;
         this.dummyHash = encoder.encode(UUID.randomUUID().toString());
     }
@@ -167,6 +170,6 @@ public class AuthService {
     }
 
     private UserResponse view(AppUser user) {
-        return UserResponse.from(user, quota);
+        return UserResponse.from(user, quota, menus.visibleTo(UserAuthorities.permissionCodes(user)));
     }
 }

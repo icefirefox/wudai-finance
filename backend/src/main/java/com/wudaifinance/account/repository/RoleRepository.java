@@ -13,6 +13,8 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     List<Role> findByCodeIn(Collection<String> codes);
 
+    List<Role> findByActionsId(Long actionId);
+
     boolean existsByCode(String code);
 
     List<Role> findAllByOrderByCodeAsc();

@@ -12,6 +12,6 @@ public record UpdateRoleRequest(
 
         @Size(max = 500) String description,
 
-        @NotNull @Size(max = 100) List<@NotBlank @Size(max = 100) String> permissions
+        @NotNull @Size(max = 1000) List<@NotBlank @Size(max = 100) String> actions
 ) {
 }

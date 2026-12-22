@@ -3,6 +3,7 @@ package com.wudaifinance.account.service;
 import com.wudaifinance.account.api.PlanQuota;
 import com.wudaifinance.account.dto.AdminUserResponse;
 import com.wudaifinance.account.dto.UpdatePlanRequest;
+import com.wudaifinance.account.entity.Action;
 import com.wudaifinance.account.entity.AppUser;
 import com.wudaifinance.account.entity.Role;
 import com.wudaifinance.account.repository.AppUserRepository;
@@ -23,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 @Service
 public class AdminUserService {
@@ -54,6 +56,10 @@ public class AdminUserService {
     public AdminUserResponse updateRoles(Long userId, List<String> roleCodes) {
         AppUser user = findUser(userId);
         Set<Role> newRoles = resolveRoles(roleCodes);
+        // 被增减的角色所含操作必须是自己也拥有的，防止越级授权
+        currentUserService.requireHolds(Stream.concat(user.getRoles().stream(), newRoles.stream())
+                .filter(role -> !(user.getRoles().contains(role) && newRoles.contains(role)))
+                .flatMap(role -> role.getActions().stream()).map(Action::getCode).toList());
         boolean losesAdmin = user.hasRole(Roles.ADMIN)
                 && newRoles.stream().noneMatch(role -> role.getCode().equals(Roles.ADMIN));
         if (losesAdmin && user.isEnabled() && isLastEnabledAdmin()) {
@@ -83,6 +89,8 @@ public class AdminUserService {
     @Transactional
     public AdminUserResponse setEnabled(Long userId, boolean enabled) {
         AppUser user = findUser(userId);
+        // 不能停用或恢复权限比自己多的人
+        currentUserService.requireHolds(UserAuthorities.permissionCodes(user));
         if (!enabled) {
             if (user.getId().equals(currentUserService.id())) {
                 throw new ConflictException("不能停用自己的账号");

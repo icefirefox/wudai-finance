@@ -19,4 +19,4 @@ async function content(el) {
   onClick(el, '#collect', async () => { await api('/admin/sources/collect', 'POST'); toast('已开始抓取，稍后刷新查看'); });
 }
 
-export const adminRoutes = [{ path: 'admin/content', title: '内容来源', view: content, permission: 'content:manage' }];
+export const routes = [{ path: 'admin/content', view: content, permission: 'content:manage' }];

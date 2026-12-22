@@ -29,4 +29,4 @@ async function inbox(el) {
   await load();
 }
 
-export const routes = [{ path: 'messages', title: '消息', view: inbox, permission: 'message:read', badge: () => unread }];
+export const routes = [{ path: 'messages', view: inbox, permission: 'message:read', badge: () => unread }];

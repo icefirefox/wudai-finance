@@ -17,7 +17,7 @@ import java.util.List;
 @Tag(name = "资讯", description = "NEWS 新闻 / LISTING 新股上市 / FILING 上市公司公告")
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasAuthority('" + Permissions.MARKET_READ + "')")
+@PreAuthorize("hasAuthority('" + Permissions.NEWS_READ + "')")
 public class ArticleController {
     private final NewsService news;
 

@@ -1,5 +1,5 @@
 // 入口：路由、导航和启动。
-import { api, applyTheme, can, empty, html, navChanged, refreshUser, state, token } from './common/core.js';
+import { api, applyTheme, can, empty, html, navChanged, refreshUser, registerPages, safeUrl, state, token } from './common/core.js';
 import * as account from './account/index.js';
 import * as broadcast from './broadcast/index.js';
 import * as content from './content/index.js';
@@ -9,9 +9,8 @@ import * as news from './news/index.js';
 import * as question from './question/index.js';
 import * as reminder from './reminder/index.js';
 
-// 导航按这里的顺序显示；新增模块时在此登记
-const ROUTES = [market, news, question, reminder, message, account].flatMap(m => m.routes);
-const ADMIN = [question, broadcast, content, account].flatMap(m => m.adminRoutes);
+// 地址到页面的对应关系；导航显示什么由后台“菜单管理”决定
+const ROUTES = [market, news, question, reminder, message, broadcast, content, account].flatMap(m => m.routes);
 const app = document.getElementById('app');
 let cleanup, seq = 0;
 
@@ -19,20 +18,21 @@ const allowed = r => !r.permission || can(r.permission);
 const currentPath = () => location.hash.replace(/^#\/?/, '').split('?')[0];
 /** 路径中的 :id 匹配数字。 */
 function find(path) {
-  for (const route of [...ROUTES, ...ADMIN]) {
+  for (const route of ROUTES) {
     const m = path.match(new RegExp('^' + route.path.replace(':id', '(\\d+)') + '$'));
     if (m) return { route, id: m[1] };
   }
   return {};
 }
 function nav(route) {
-  const current = route?.parent ?? route?.path;
-  const link = r => {
-    const n = r.badge?.() || 0;
-    return html`<a class="nav" href="#/${r.path}" ${r.path === current ? html`aria-current="page"` : ''}>${r.title}${n ? html`<span class="badge" aria-label="${n} 条未读">${n > 99 ? '99+' : n}</span>` : ''}</a>`;
+  const current = '/' + (route?.parent ?? route?.path);
+  const link = m => {
+    if (!m.path.startsWith('/')) return html`<a class="nav" href="${safeUrl(m.path)}" target="_blank" rel="noopener noreferrer">${m.name}</a>`;
+    const n = ROUTES.find(r => '/' + r.path === m.path)?.badge?.() || 0;
+    return html`<a class="nav" href="#${m.path}" ${m.path === current ? html`aria-current="page"` : ''}>${m.name}${n ? html`<span class="badge" aria-label="${n} 条未读">${n > 99 ? '99+' : n}</span>` : ''}</a>`;
   };
-  const extra = ADMIN.filter(allowed);
-  return html`<a class="brand" href="#/"><img src="/favicon.svg" alt=""><span>无待金融</span></a>${ROUTES.filter(r => r.title && allowed(r)).map(link)}${extra.length ? html`<div class="group">运营后台</div>${extra.map(link)}` : ''}`;
+  const menus = state.user.menus;
+  return html`<a class="brand" href="#/"><img src="/favicon.svg" alt=""><span>无待金融</span></a>${menus.filter(m => m.path).map(link)}${link({ name: '设置', path: '/settings' })}${menus.filter(m => !m.path).map(g => html`<div class="group">${g.name}</div>${g.children.map(link)}`)}`;
 }
 
 async function route() {
@@ -62,6 +62,7 @@ addEventListener('signin', () => message.refreshUnread().then(navChanged).catch(
 // 每分钟刷新未读数
 setInterval(() => { if (state.user && !document.hidden) refresh().then(navChanged).catch(() => {}); }, 60000);
 
+registerPages(path => !!find(path.slice(1)).route);
 applyTheme();
 try {
   state.config = await api('/config');

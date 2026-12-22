@@ -2,7 +2,6 @@ package com.wudaifinance.account.controller;
 
 import com.wudaifinance.account.api.Permissions;
 import com.wudaifinance.account.dto.CreateRoleRequest;
-import com.wudaifinance.account.dto.PermissionResponse;
 import com.wudaifinance.account.dto.RoleResponse;
 import com.wudaifinance.account.dto.UpdateRoleRequest;
 import com.wudaifinance.account.service.RoleService;
@@ -22,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Admin: roles", description = "Roles and the permissions they grant")
+@Tag(name = "后台：角色", description = "角色关联菜单下的操作")
 @RestController
 @RequestMapping("/api/admin")
 public class AdminRoleController {
@@ -37,12 +36,6 @@ public class AdminRoleController {
     @GetMapping("/roles")
     public List<RoleResponse> listRoles() {
         return roleService.listRoles();
-    }
-
-    @PreAuthorize("hasAuthority('" + Permissions.ROLE_READ + "')")
-    @GetMapping("/permissions")
-    public List<PermissionResponse> listPermissions() {
-        return roleService.listPermissions();
     }
 
     @PreAuthorize("hasAuthority('" + Permissions.ROLE_MANAGE + "')")

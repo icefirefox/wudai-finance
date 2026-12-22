@@ -40,10 +40,10 @@ public class Role {
     private Instant createdAt;
 
     @ManyToMany
-    @JoinTable(name = "app_role_permission",
+    @JoinTable(name = "app_role_action",
             joinColumns = @JoinColumn(name = "role_id"),
-            inverseJoinColumns = @JoinColumn(name = "permission_id"))
-    private Set<Permission> permissions = new HashSet<>();
+            inverseJoinColumns = @JoinColumn(name = "action_id"))
+    private Set<Action> actions = new HashSet<>();
 
     protected Role() {
     }
@@ -92,12 +92,12 @@ public class Role {
         return createdAt;
     }
 
-    public Set<Permission> getPermissions() {
-        return permissions;
+    public Set<Action> getActions() {
+        return actions;
     }
 
-    public void replacePermissions(Set<Permission> newPermissions) {
-        permissions.clear();
-        permissions.addAll(newPermissions);
+    public void replaceActions(Set<Action> newActions) {
+        actions.clear();
+        actions.addAll(newActions);
     }
 }

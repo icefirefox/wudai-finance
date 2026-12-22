@@ -40,4 +40,4 @@ async function tasks(el, params) {
   });
 }
 
-export const routes = [{ path: 'tasks', title: '提醒', view: tasks, permission: 'task:use' }];
+export const routes = [{ path: 'tasks', view: tasks, permission: 'task:use' }];

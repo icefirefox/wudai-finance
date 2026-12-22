@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Admin: users", description = "User accounts, role assignment and enabling/disabling")
+@Tag(name = "后台：用户", description = "分配角色、调整套餐、停用账号")
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminUserController {
@@ -39,19 +39,19 @@ public class AdminUserController {
         return PageResponse.from(adminUserService.list(email, pageable));
     }
 
-    @PreAuthorize("hasAuthority('" + Permissions.USER_MANAGE + "')")
+    @PreAuthorize("hasAuthority('" + Permissions.USER_ROLE + "')")
     @PutMapping("/{id}/roles")
     public AdminUserResponse updateRoles(@PathVariable Long id, @Valid @RequestBody UpdateUserRolesRequest request) {
         return adminUserService.updateRoles(id, request.roleCodes());
     }
 
-    @PreAuthorize("hasAuthority('" + Permissions.USER_MANAGE + "')")
+    @PreAuthorize("hasAuthority('" + Permissions.USER_STATUS + "')")
     @PutMapping("/{id}/enabled")
     public AdminUserResponse setEnabled(@PathVariable Long id, @Valid @RequestBody UpdateUserEnabledRequest request) {
         return adminUserService.setEnabled(id, request.enabled());
     }
 
-    @PreAuthorize("hasAuthority('" + Permissions.USER_MANAGE + "')")
+    @PreAuthorize("hasAuthority('" + Permissions.USER_PLAN + "')")
     @PutMapping("/{id}/plan")
     public AdminUserResponse updatePlan(@PathVariable Long id, @Valid @RequestBody UpdatePlanRequest request) {
         return adminUserService.updatePlan(id, request);

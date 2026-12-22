@@ -20,4 +20,4 @@ function broadcast(el) {
   });
 }
 
-export const adminRoutes = [{ path: 'admin/broadcast', title: '群发消息', view: broadcast, permission: 'broadcast:send' }];
+export const routes = [{ path: 'admin/broadcast', view: broadcast, permission: 'broadcast:send' }];

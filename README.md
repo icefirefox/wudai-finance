@@ -18,13 +18,14 @@ mvn spring-boot:run -Dspring-boot.run.profiles=demo
 
 打开 http://localhost:8080 注册账号。`demo` 配置会写入虚构的证券、行情和资讯，页面顶部有提示；正式使用时去掉它，并换一个空数据库。
 
-设置管理员：先注册，再把邮箱填到 `WUDAI_BOOTSTRAP_ADMIN` 并重启，重新登录后左侧出现“运营后台”。
+设置管理员：先注册，再把邮箱填到 `WUDAI_BOOTSTRAP_ADMIN` 并重启，重新登录后左侧出现“运营后台”和“系统管理”。
 
 接口文档在 `/swagger-ui.html`，上线时用 `WUDAI_API_DOCS_ENABLED=false` 关闭。测试邮箱在 http://localhost:8025 。
 
 ## 已实现
 
-- 账号：邮箱注册、登录、邮箱验证；USER、EDITOR、ADMIN 三种角色，权限存数据库
+- 账号：邮箱注册、登录、邮箱验证；JWT 登录
+- 权限：用户关联角色，角色关联菜单下的操作；后台可新建菜单、操作和角色，左侧导航按权限显示
 - 行情：K 线、均线、布林带、MACD、RSI、KDJ、ATR；吞没、锤子线、早晨之星与黄昏之星、双顶双底、头肩、突破、均线交叉等形态识别；自选股
 - 资讯：定时抓取 RSS / Atom，按新闻、上市动态、公司公告分类；启用 AI 后自动写摘要、标注重要程度和影响方向
 - 提问：用户提问进入后台，运营者可让系统汇总数据起草，修改后再发送，不会自动回复
@@ -56,6 +57,18 @@ mvn spring-boot:run -Dspring-boot.run.profiles=demo
 全部配置见 `backend/src/main/resources/application.yml`。
 
 部署多个实例时，只让一个实例保留 `WUDAI_JOBS_ENABLED=true`。
+
+## 权限模型
+
+用户、角色、操作是多对多关系，操作属于某个菜单（表 `app_user`、`app_role`、`app_action`、`app_menu`）。内置角色为 USER、EDITOR、ADMIN。
+
+- 用户拥有菜单下任意一项操作，就能在导航中看到该菜单。修改角色后下一次请求立即生效。
+- 接口用 `@PreAuthorize` 检查操作的权限码。在后台新建的操作会存库、可授权，但要在对应接口上检查这个权限码才会真正限制访问。
+- 新建的站内菜单需要有对应网页，否则显示“页面未开发”；外部链接（`https://`）可直接使用。
+- ADMIN 始终拥有全部操作，新操作自动授予。其他人只能分配自己也拥有的操作，不能给自己提权。
+- 内置菜单可以改名、排序、隐藏，内置操作可以改名，都不能删除。
+
+开发新功能时：在 `Permissions` 增加权限码，用迁移写入 `app_action` 并归入菜单，同时授予 ADMIN。
 
 ## 测试
 
