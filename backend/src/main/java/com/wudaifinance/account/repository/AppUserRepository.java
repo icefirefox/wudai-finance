@@ -44,5 +44,11 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
             where :proOnly = false or (u.plan = com.wudaifinance.account.api.Plan.PRO and (u.planExpiresAt is null or u.planExpiresAt > :now))""")
     List<Accounts.BroadcastTarget> findBroadcastTargets(boolean proOnly, Instant now);
 
+    @Query("select count(u) from AppUser u where u.plan = com.wudaifinance.account.api.Plan.PRO and (u.planExpiresAt is null or u.planExpiresAt > :now)")
+    long countPaid(Instant now);
+
+    @Query("select u.createdAt from AppUser u where u.createdAt >= :since")
+    List<Instant> findCreatedSince(Instant since);
+
     Page<AppUser> findByEmailContaining(String email, Pageable pageable);
 }

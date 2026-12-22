@@ -30,8 +30,12 @@ class MenuAndRoleApiTest extends ApiTest {
     }
 
     private static String menu(String name, Long parentId, String path) {
+        return menu(name, parentId, path, path.startsWith("/admin/") ? "ADMIN" : "SITE");
+    }
+
+    private static String menu(String name, Long parentId, String path, String area) {
         return """
-                {"name":"%s","parentId":%s,"path":"%s","sortOrder":90,"visible":true}""".formatted(name, parentId, path);
+                {"name":"%s","parentId":%s,"path":"%s","area":"%s","icon":"","sortOrder":90,"visible":true}""".formatted(name, parentId, path, area);
     }
 
     private static String role(String code, String... actions) {
@@ -43,9 +47,10 @@ class MenuAndRoleApiTest extends ApiTest {
     @Test
     void navigationFollowsRoles() throws Exception {
         String admin = admin(), user = user("plain");
-        as(user, get("/api/auth/me")).andExpect(jsonPath("$.menus[*].name", contains("市场", "资讯", "提问", "提醒", "消息")));
-        as(admin, get("/api/auth/me")).andExpect(jsonPath("$.menus[*].name", hasItems("运营后台", "系统管理")))
-                .andExpect(jsonPath("$.menus[?(@.name == '系统管理')].children[*].name", contains("用户管理", "角色管理", "菜单管理")));
+        as(user, get("/api/auth/me")).andExpect(jsonPath("$.menus[*].name", contains("市场", "资讯", "提问", "提醒", "消息")))
+                .andExpect(jsonPath("$.adminMenus", empty()));
+        as(admin, get("/api/auth/me")).andExpect(jsonPath("$.adminMenus[*].name", contains("工作台", "运营后台", "系统管理")))
+                .andExpect(jsonPath("$.adminMenus[?(@.name == '系统管理')].children[*].name", contains("用户管理", "角色管理", "菜单管理")));
     }
 
     @Test
@@ -102,8 +107,10 @@ class MenuAndRoleApiTest extends ApiTest {
         as(admin, json(put("/api/admin/menus/{id}", menuId("菜单管理")), menu("菜单管理", menuId("系统管理"), "/admin/menus").replace("true", "false"))).andExpect(status().isConflict());
         as(admin, json(put("/api/admin/roles/ADMIN"), role("ADMIN", "user:read"))).andExpect(status().isConflict());
         as(admin, json(post("/api/admin/menus"), menu("坏地址", null, "javascript:alert(1)"))).andExpect(status().isBadRequest());
+        as(admin, json(post("/api/admin/menus"), menu("错放", null, "/x", "ADMIN"))).andExpect(status().isBadRequest());
+        as(admin, json(post("/api/admin/menus"), menu("错放", menuId("系统管理"), "/x", "SITE"))).andExpect(status().isBadRequest());
         as(admin, json(post("/api/admin/menus"), menu("重复", null, "/news"))).andExpect(status().isConflict());
-        as(admin, json(post("/api/admin/menus"), menu("三级", menuId("用户管理"), "/x"))).andExpect(status().isBadRequest());
+        as(admin, json(post("/api/admin/menus"), menu("三级", menuId("用户管理"), "/admin/x"))).andExpect(status().isBadRequest());
         as(admin, json(post("/api/admin/menus/{id}/actions", menuId("运营后台")), "{\"code\":\"a:b\",\"name\":\"x\"}")).andExpect(status().isBadRequest());
         as(admin, json(post("/api/admin/menus/{id}/actions", menuId("资讯")), "{\"code\":\"BAD\",\"name\":\"x\"}")).andExpect(status().isBadRequest());
         as(admin, json(post("/api/admin/roles"), role("X_1", "no:such"))).andExpect(status().is4xxClientError());

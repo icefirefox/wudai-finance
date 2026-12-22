@@ -12,12 +12,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface QuestionRepository extends JpaRepository<Question, Long> {
     Page<Question> findByUserIdOrderByIdDesc(Long userId, Pageable page);
 
     Page<Question> findByStatusOrderByIdAsc(QuestionStatus status, Pageable page);
+
+    long countByStatus(QuestionStatus status);
+
+    @Query("select q.createdAt from Question q where q.createdAt >= :since")
+    List<Instant> findCreatedSince(Instant since);
 
     long countByUserIdAndCreatedAtAfter(Long userId, Instant since);
 

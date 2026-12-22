@@ -46,7 +46,7 @@ class AccountApiTest extends ApiTest {
         mvc.perform(get("/api/tasks")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/config")).andExpect(status().isOk());
         String token = user("plain");
-        for (String path : List.of("/api/admin/questions", "/api/admin/users", "/api/admin/sources", "/api/admin/roles", "/api/admin/menus")) {
+        for (String path : List.of("/api/admin/questions", "/api/admin/users", "/api/admin/sources", "/api/admin/roles", "/api/admin/menus", "/api/admin/dashboard", "/api/admin/instruments")) {
             as(token, get(path)).andExpect(status().isForbidden());
         }
         as(token, json(post("/api/admin/broadcasts"), "{\"title\":\"t\",\"body\":\"b\",\"proOnly\":false,\"email\":false}")).andExpect(status().isForbidden());

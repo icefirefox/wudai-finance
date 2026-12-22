@@ -10,7 +10,9 @@ public final class Permissions {
     public static final String MESSAGE_READ = "message:read";
     public static final String QUESTION_ANSWER = "question:answer";
     public static final String BROADCAST_SEND = "broadcast:send";
-    public static final String CONTENT_MANAGE = "content:manage";
+    public static final String INSTRUMENT_MANAGE = "instrument:manage";
+    public static final String SOURCE_MANAGE = "source:manage";
+    public static final String DASHBOARD_VIEW = "dashboard:view";
     public static final String USER_READ = "user:read";
     public static final String USER_ROLE = "user:role";
     public static final String USER_PLAN = "user:plan";

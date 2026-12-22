@@ -7,6 +7,7 @@ import com.wudaifinance.account.dto.TokenResponse;
 import com.wudaifinance.account.dto.UpdateProfileRequest;
 import com.wudaifinance.account.dto.UserResponse;
 import com.wudaifinance.account.entity.AppUser;
+import com.wudaifinance.account.model.MenuArea;
 import com.wudaifinance.account.repository.AppUserRepository;
 import com.wudaifinance.account.repository.RoleRepository;
 import com.wudaifinance.account.security.Roles;
@@ -30,6 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -170,6 +172,7 @@ public class AuthService {
     }
 
     private UserResponse view(AppUser user) {
-        return UserResponse.from(user, quota, menus.visibleTo(UserAuthorities.permissionCodes(user)));
+        List<String> held = UserAuthorities.permissionCodes(user);
+        return UserResponse.from(user, quota, menus.visibleTo(held, MenuArea.SITE), menus.visibleTo(held, MenuArea.ADMIN));
     }
 }

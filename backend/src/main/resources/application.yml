@@ -30,6 +30,10 @@ spring:
       pool:
         size: 6
 
+server:
+  compression:
+    enabled: true
+
 wudai:
   # 对外访问地址，用于邮件中的验证和退订链接
   public-url: ${WUDAI_PUBLIC_URL:http://localhost:8080}

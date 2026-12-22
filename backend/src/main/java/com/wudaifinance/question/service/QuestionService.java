@@ -8,9 +8,11 @@ import com.wudaifinance.common.exception.ConflictException;
 import com.wudaifinance.common.exception.NotFoundException;
 import com.wudaifinance.common.exception.TooManyRequestsException;
 import com.wudaifinance.common.util.Texts;
+import com.wudaifinance.common.util.TimeZones;
 import com.wudaifinance.market.api.Instruments;
 import com.wudaifinance.message.api.MessageKind;
 import com.wudaifinance.message.api.MessageSender;
+import com.wudaifinance.question.api.QuestionStats;
 import com.wudaifinance.question.config.QuestionProperties;
 import com.wudaifinance.question.dto.AdminQuestionResponse;
 import com.wudaifinance.question.dto.AnswerQuestionRequest;
@@ -27,11 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Map;
 
 /** 用户提问先进后台，由运营参考 AI 草稿整理后回复，不会自动把 AI 内容发给用户。 */
 @Service
-public class QuestionService {
+public class QuestionService implements QuestionStats {
     private final QuestionRepository questions;
     private final Instruments instruments;
     private final Accounts accounts;
@@ -103,6 +107,16 @@ public class QuestionService {
         q.setAnsweredAt(Instant.now());
         messages.deliver(q.getUserId(), MessageKind.ANSWER,
                 "你的问题已回复：" + Texts.truncate(q.getContent(), 60), r.answer(), true, r.email());
+    }
+
+    @Override
+    public long open() {
+        return questions.countByStatus(QuestionStatus.OPEN);
+    }
+
+    @Override
+    public Map<LocalDate, Long> askedPerDay(LocalDate since, ZoneId zone) {
+        return TimeZones.countPerDay(questions.findCreatedSince(since.atStartOfDay(zone).toInstant()), zone);
     }
 
     private static String name(Map<Long, String> names, Question q) {

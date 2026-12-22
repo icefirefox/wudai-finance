@@ -18,7 +18,7 @@ import java.util.List;
 
 @Tag(name = "后台：资讯来源")
 @RestController
-@PreAuthorize("hasAuthority('" + Permissions.CONTENT_MANAGE + "')")
+@PreAuthorize("hasAuthority('" + Permissions.SOURCE_MANAGE + "')")
 @RequestMapping("/api/admin/sources")
 public class AdminFeedSourceController {
     private final FeedSourceService sources;

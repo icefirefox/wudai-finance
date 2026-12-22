@@ -16,7 +16,7 @@ import java.util.List;
 
 @Tag(name = "后台：证券")
 @RestController
-@PreAuthorize("hasAuthority('" + Permissions.CONTENT_MANAGE + "')")
+@PreAuthorize("hasAuthority('" + Permissions.INSTRUMENT_MANAGE + "')")
 @RequestMapping("/api/admin/instruments")
 public class AdminInstrumentController {
     private final MarketService market;

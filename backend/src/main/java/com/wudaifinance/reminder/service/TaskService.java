@@ -10,6 +10,7 @@ import com.wudaifinance.common.exception.NotFoundException;
 import com.wudaifinance.common.exception.QuotaExceededException;
 import com.wudaifinance.common.util.TimeZones;
 import com.wudaifinance.market.api.Instruments;
+import com.wudaifinance.reminder.api.ReminderStats;
 import com.wudaifinance.reminder.dto.TaskRequest;
 import com.wudaifinance.reminder.dto.TaskResponse;
 import com.wudaifinance.reminder.entity.ReminderTask;
@@ -26,7 +27,7 @@ import java.util.List;
 
 @Service
 @Transactional
-public class TaskService {
+public class TaskService implements ReminderStats {
     private static final Logger log = LoggerFactory.getLogger(TaskService.class);
     private final ReminderTaskRepository tasks;
     private final Accounts accounts;
@@ -43,6 +44,12 @@ public class TaskService {
     @Transactional(readOnly = true)
     public List<TaskResponse> list() {
         return tasks.findByUserIdOrderByIdAsc(currentUser.id()).stream().map(TaskResponse::from).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long enabled() {
+        return tasks.countByEnabledTrue();
     }
 
     /** 暂停的任务也占用额度，否则可以靠反复启停绕过上限。 */

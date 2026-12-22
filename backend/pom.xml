@@ -23,6 +23,9 @@
     <greenmail.version>2.1.5</greenmail.version>
     <spring-modulith.version>2.2.0</spring-modulith.version>
     <rome.version>2.2.0</rome.version>
+    <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
+    <skip.frontend>false</skip.frontend>
+    <node.version>v22.24.0</node.version>
   </properties>
 
   <dependencyManagement>
@@ -62,6 +65,22 @@
   <build>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+      <!-- 自动下载 Node 并构建 ../frontend，结果放进 target/classes/static。只改后端时加 -Dskip.frontend 跳过 -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>${frontend-maven-plugin.version}</version>
+        <configuration>
+          <workingDirectory>${project.basedir}/../frontend</workingDirectory>
+          <installDirectory>${project.build.directory}</installDirectory>
+          <skip>${skip.frontend}</skip>
+        </configuration>
+        <executions>
+          <execution><id>install-node</id><phase>generate-resources</phase><goals><goal>install-node-and-npm</goal></goals><configuration><nodeVersion>${node.version}</nodeVersion></configuration></execution>
+          <execution><id>npm-ci</id><phase>generate-resources</phase><goals><goal>npm</goal></goals><configuration><arguments>ci</arguments></configuration></execution>
+          <execution><id>build</id><phase>generate-resources</phase><goals><goal>npm</goal></goals><configuration><arguments>run build</arguments></configuration></execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

@@ -6,11 +6,14 @@ import com.wudaifinance.account.api.PlanQuota;
 import com.wudaifinance.account.entity.AppUser;
 import com.wudaifinance.account.repository.AppUserRepository;
 import com.wudaifinance.common.exception.NotFoundException;
+import com.wudaifinance.common.util.TimeZones;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -49,9 +52,19 @@ public class AccountService implements Accounts {
         return users.findBroadcastTargets(proOnly, Instant.now());
     }
 
+    @Override
+    public Totals totals() {
+        return new Totals(users.count(), users.countPaid(Instant.now()));
+    }
+
+    @Override
+    public Map<LocalDate, Long> registrationsPerDay(LocalDate since, ZoneId zone) {
+        return TimeZones.countPerDay(users.findCreatedSince(since.atStartOfDay(zone).toInstant()), zone);
+    }
+
     private Account view(AppUser u) {
         Instant now = Instant.now();
         return new Account(u.getId(), u.getEmail(), u.getDisplayName(), u.isEmailVerified(), u.isDigestOptIn(),
-                u.getUnsubscribeToken(), u.effectivePlan(now), u.taskQuota(quota, now));
+                u.getUnsubscribeToken(), u.getTimeZone(), u.effectivePlan(now), u.taskQuota(quota, now));
     }
 }

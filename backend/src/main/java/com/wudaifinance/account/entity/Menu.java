@@ -1,5 +1,6 @@
 package com.wudaifinance.account.entity;
 
+import com.wudaifinance.account.model.MenuArea;
 import jakarta.persistence.*;
 
 /** 导航菜单，最多两级。path 为空表示目录；以 / 开头是站内页面；以 https:// 开头是外部链接。 */
@@ -16,6 +17,11 @@ public class Menu {
     private String name;
 
     private String path;
+
+    private String icon;
+
+    @Enumerated(EnumType.STRING)
+    private MenuArea area;
 
     private int sortOrder;
 
@@ -50,6 +56,22 @@ public class Menu {
 
     public void setPath(String path) {
         this.path = path;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public MenuArea getArea() {
+        return area;
+    }
+
+    public void setArea(MenuArea area) {
+        this.area = area;
     }
 
     public int getSortOrder() {

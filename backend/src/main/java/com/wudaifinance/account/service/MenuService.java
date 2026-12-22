@@ -8,6 +8,7 @@ import com.wudaifinance.account.dto.MenuResponse;
 import com.wudaifinance.account.dto.UpdateActionRequest;
 import com.wudaifinance.account.entity.Action;
 import com.wudaifinance.account.entity.Menu;
+import com.wudaifinance.account.model.MenuArea;
 import com.wudaifinance.account.repository.ActionRepository;
 import com.wudaifinance.account.repository.MenuRepository;
 import com.wudaifinance.account.repository.RoleRepository;
@@ -49,13 +50,13 @@ public class MenuService {
 
     /** 拥有菜单下任意一项操作即可看到该菜单；目录在有可见子菜单时显示。 */
     @Transactional(readOnly = true)
-    public List<MenuItem> visibleTo(Collection<String> actionCodes) {
+    public List<MenuItem> visibleTo(Collection<String> actionCodes, MenuArea area) {
         Set<String> held = new HashSet<>(actionCodes);
         Set<Long> allowed = actions.findAll().stream().filter(a -> held.contains(a.getCode())).map(Action::getMenuId).collect(Collectors.toSet());
-        List<Menu> all = menus.findAllByOrderBySortOrderAscIdAsc().stream().filter(Menu::isVisible).toList();
-        return all.stream().filter(m -> m.getParentId() == null).map(m -> new MenuItem(m.getId(), m.getName(), m.getPath(),
+        List<Menu> all = menus.findAllByOrderBySortOrderAscIdAsc().stream().filter(m -> m.isVisible() && m.getArea() == area).toList();
+        return all.stream().filter(m -> m.getParentId() == null).map(m -> new MenuItem(m.getId(), m.getName(), m.getPath(), m.getIcon(),
                         all.stream().filter(c -> m.getId().equals(c.getParentId()) && c.getPath() != null && allowed.contains(c.getId()))
-                                .map(c -> new MenuItem(c.getId(), c.getName(), c.getPath(), List.of())).toList()))
+                                .map(c -> new MenuItem(c.getId(), c.getName(), c.getPath(), c.getIcon(), List.of())).toList()))
                 .filter(m -> m.path() == null ? !m.children().isEmpty() : allowed.contains(m.id())).toList();
     }
 
@@ -69,7 +70,7 @@ public class MenuService {
 
     private static List<MenuResponse> branch(List<Menu> all, Map<Long, List<ActionResponse>> actions, Long parentId) {
         return all.stream().filter(m -> Objects.equals(m.getParentId(), parentId))
-                .map(m -> new MenuResponse(m.getId(), m.getParentId(), m.getName(), m.getPath(), m.getSortOrder(), m.isVisible(), m.isBuiltin(),
+                .map(m -> new MenuResponse(m.getId(), m.getParentId(), m.getName(), m.getArea(), m.getPath(), m.getIcon(), m.getSortOrder(), m.isVisible(), m.isBuiltin(),
                         actions.getOrDefault(m.getId(), List.of()), branch(all, actions, m.getId()))).toList();
     }
 
@@ -131,6 +132,11 @@ public class MenuService {
             Menu parent = find(r.parentId());
             if (path == null) throw new InvalidRequestException("目录只能放在第一级");
             if (parent.getPath() != null) throw new InvalidRequestException("上级必须是目录");
+            if (parent.getArea() != r.area()) throw new InvalidRequestException("上级目录不在同一界面");
+        }
+        if (m.getId() != null && m.getArea() != r.area()) throw new ConflictException("创建后不能更换所属界面");
+        if (path != null && path.startsWith("/") && path.startsWith("/admin/") != (r.area() == MenuArea.ADMIN)) {
+            throw new InvalidRequestException("后台页面的地址须以 /admin/ 开头，用户端页面不能");
         }
         if (path == null && m.getId() != null && actions.existsByMenuId(m.getId())) throw new ConflictException("菜单下有操作，不能改为目录");
         if (path != null && m.getId() != null && menus.existsByParentId(m.getId())) throw new ConflictException("目录下有菜单，不能填写地址");
@@ -138,6 +144,8 @@ public class MenuService {
         m.setParentId(r.parentId());
         m.setName(r.name().trim());
         m.setPath(path);
+        m.setArea(r.area());
+        m.setIcon(r.icon() == null || r.icon().isBlank() ? null : r.icon());
         m.setSortOrder(r.sortOrder());
         m.setVisible(r.visible());
     }

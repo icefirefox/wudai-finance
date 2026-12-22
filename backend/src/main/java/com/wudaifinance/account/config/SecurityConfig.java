@@ -32,7 +32,7 @@ public class SecurityConfig {
                                 "/api/auth/verify", "/api/auth/unsubscribe").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // 网页静态文件；它们调用的接口仍需令牌
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/js/**", "/vendor/**", "/favicon.svg").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/favicon.svg", "/admin", "/admin/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(new DbAuthorityJwtConverter(users))))
