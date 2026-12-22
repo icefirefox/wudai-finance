@@ -1,6 +1,9 @@
 # 无待金融 / Wudai Finance
 
-- 后端 Java 21 / Spring Boot，按层分包；网页是 `backend/src/main/resources/static` 下的原生 JavaScript，没有构建步骤。
+- 后端 Java 21 / Spring Boot，按业务分模块，模块内按 MVC 分层，说明见 README“代码结构”。
+- 跨模块只使用对方的 `api` 包；新增依赖时同步修改 `package-info.java`。`ArchitectureTest` 不通过时改代码，不放宽规则。
+- controller 只调用 service，repository 只由 service 调用，实体不出现在 controller 和 `api` 中。
+- 网页是 `backend/src/main/resources/static` 下的原生 JavaScript，按同样的模块划分，没有构建步骤。
 - 数据库结构只通过新增 Flyway 迁移修改，不改已发布的迁移文件。
 - 不提交密钥、令牌或真实用户数据。
 - 数据归属取自登录身份，不接受客户端传来的用户 ID。

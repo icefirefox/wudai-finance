@@ -48,7 +48,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=demo
 
 | 项目 | 配置 | 注意 |
 |---|---|---|
-| 行情 | `WUDAI_MARKET_PROVIDER=twelvedata`、`TWELVEDATA_API_KEY` | 把行情展示给外部用户需要商业授权，见[价格页](https://twelvedata.com/pricing-business.md)。换其他数据商时实现 `MarketDataProvider` 接口 |
+| 行情 | `WUDAI_MARKET_PROVIDER=twelvedata`、`TWELVEDATA_API_KEY` | 把行情展示给外部用户需要商业授权，见[价格页](https://twelvedata.com/pricing-business.md)。换其他数据商时实现 `market/client/MarketDataProvider` 接口 |
 | AI | `WUDAI_AI_CLAUDE_ENABLED=true`、`ANTHROPIC_API_KEY` | 默认 `claude-opus-5-6`，该模型要求 30 天数据保留 |
 | 邮件 | `WUDAI_MAIL_*`、`WUDAI_PUBLIC_URL` | 用户验证邮箱后才会收到邮件 |
 | 资讯 | 后台“内容来源” | [SEC 要求](https://www.sec.gov/os/accessing-edgar-data)填写 `WUDAI_FEED_USER_AGENT`；商业媒体的内容需先确认授权 |
@@ -68,4 +68,33 @@ cd backend && TEST_DATASOURCE_PASSWORD=你设置的数据库密码 mvn test
 
 ## 代码结构
 
-`backend/src/main/java/com/wudaifinance/` 按层划分：`controller`、`service`（指标和形态在 `service/analysis`）、`repository`、`entity`、`dto`、`client`（AI、行情、资讯、邮件的外部接口）、`config`、`security`。表结构在 `resources/db/migration`，提示词在 `resources/prompts`，网页在 `resources/static`。
+一个 Spring Boot 应用，按业务分模块，每个模块内部按 MVC 分层。代码在 `backend/src/main/java/com/wudaifinance/`：
+
+| 模块 | 职责 | 使用的其他模块 |
+|---|---|---|
+| `account` | 注册登录、角色权限、套餐额度 | `mail` |
+| `market` | 证券、行情、技术指标与形态识别 | `account` |
+| `news` | 资讯来源、抓取、AI 摘要 | `account`、`market`、`ai` |
+| `research` | 汇总行情与资讯，起草回答和简报 | `market`、`news`、`ai` |
+| `question` | 用户提问与人工回复 | `account`、`market`、`research`、`message` |
+| `reminder` | 定时提醒 | `account`、`market`、`research`、`message` |
+| `broadcast` | 群发简报 | `account`、`research`、`message` |
+| `message` | 站内消息与邮件分发 | `account`、`mail` |
+| `mail`、`ai` | 邮件服务、大模型的接入 | 无 |
+| `system` | 公开配置、健康检查 | `account`、`ai`、`mail` |
+| `common` | 共用的异常、工具和基础配置 | 无 |
+
+模块内的包（按需要设置，不是每个模块都有全部）：
+
+| 包 | 内容 |
+|---|---|
+| `controller` | 接收请求、检查权限，只调用 service |
+| `service` | 业务逻辑与事务 |
+| `repository` | 数据库读写，只由 service 调用 |
+| `entity`、`dto`、`model` | 数据表对象、接口的请求与返回、其他数据类型 |
+| `api` | 提供给其他模块的接口，其他模块只能使用这个包 |
+| `client`、`config`、`security` | 外部服务接入、模块配置、登录鉴权 |
+
+`ArchitectureTest` 会检查这些规则：绕过 `api` 引用其他模块、出现循环依赖、跨层调用时测试失败。模块依赖写在各模块的 `package-info.java`。
+
+视图是 `resources/static` 下的网页，`js` 目录按同样的模块划分，在 `js/app.js` 登记页面。表结构在 `resources/db/migration`，提示词在 `resources/prompts`。

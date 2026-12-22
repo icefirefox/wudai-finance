@@ -21,6 +21,7 @@ wudai:
   mail-from: noreply@example.com
   quota:
     pro-tasks: 12
-    questions-per-day: 3
+  question:
+    daily-limit: 3
   ai:
     default-model: fake

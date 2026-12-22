@@ -47,7 +47,9 @@ wudai:
   quota:
     free-tasks: 10
     pro-tasks: 50
-    questions-per-day: 20
+  question:
+    # 每人 24 小时内最多提问数
+    daily-limit: 20
   market:
     # demo 随机模拟数据；twelvedata 真实行情
     provider: ${WUDAI_MARKET_PROVIDER:demo}
@@ -60,11 +62,11 @@ wudai:
     interval: 15m
     # 抓取 SEC 必填，格式：公司名 联系邮箱
     user-agent: ${WUDAI_FEED_USER_AGENT:}
+    # 启用 AI 后每 5 分钟一轮，每轮最多摘要多少条新闻，用来控制费用
+    summaries-per-run: 10
   ai:
     default-model: claude
     fallback: [claude, openai-compatible]
-    # 每 5 分钟一轮，每轮最多摘要多少条新闻，用来控制费用
-    articles-per-run: 10
     models:
       claude:
         enabled: ${WUDAI_AI_CLAUDE_ENABLED:false}
